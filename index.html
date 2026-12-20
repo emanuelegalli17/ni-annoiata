@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Per Ni 🌻</title>
+<style>
+:root{--sky:#22305c;--sky2:#3d4f8a;--sun:#f7b500;--paper:#fff8e6;--ink:#3a2b12;--g1:#5bb35a;--g2:#4ea04e}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;color:#fff;background:linear-gradient(180deg,var(--sky) 0%,var(--sky2) 55%,#e9a43a 100%);background-attachment:fixed;min-height:100vh;padding:max(18px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:18px}
+.pass{width:100%;max-width:420px;background:var(--paper);color:var(--ink);border-radius:18px;display:flex;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.pass .main{flex:1;padding:16px}
+.pass h1{font-size:1.3rem;line-height:1.25;margin-bottom:12px}
+.row{display:flex;gap:18px;font-size:.85rem;margin-top:6px}
+.row b{display:block;font-size:1.02rem}
+.stub{width:72px;border-left:2px dashed #d9c48a;display:flex;align-items:center;justify-content:center;font-size:2.3rem;background:#ffefb8;animation:sway 3s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(8deg)}}
+.box{width:100%;max-width:420px;text-align:center}
+#msg{min-height:3.3em;font-size:1.05rem;line-height:1.4;margin-bottom:10px;padding:0 6px}
+.game{border:4px solid #1b1b2f;border-radius:6px;box-shadow:0 0 0 4px #fff3,0 8px 0 #0004;overflow:hidden;background:#1b1b2f;font-family:"Courier New",monospace;font-weight:700}
+.hud{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#1b1b2f;color:#ffd84a;font-size:.9rem}
+.bar{flex:1;height:14px;background:#33334f;border:2px solid #ffd84a;position:relative}
+#fill{height:100%;width:0;background:repeating-linear-gradient(90deg,#ffd84a 0 6px,#f7a800 6px 8px);transition:width .3s steps(6)}
+#field{position:relative;isolation:isolate;height:340px;overflow:hidden;cursor:pointer;touch-action:manipulation;user-select:none;image-rendering:pixelated;
+background:
+ linear-gradient(45deg,rgba(0,0,0,.07) 25%,transparent 25% 75%,rgba(0,0,0,.07) 75%) 0 0/32px 32px,
+ linear-gradient(180deg,#7fd0ff 0,#bfe9ff 34%,var(--g1) 34%,var(--g2) 100%)}
+#sun{position:absolute;top:14px;right:18px;width:36px;height:36px;background:#ffd84a;box-shadow:0 0 0 4px #f7a800;animation:blink 2s steps(2) infinite}
+@keyframes blink{50%{box-shadow:0 0 0 7px #f7a80088}}
+.cloud{position:absolute;height:14px;background:#fff;box-shadow:14px -10px 0 #fff,28px 0 0 #fff;animation:drift linear infinite}
+@keyframes drift{from{transform:translateX(-90px)}to{transform:translateX(480px)}}
+#hint{position:absolute;left:0;right:0;bottom:30px;color:#fff;font-size:.95rem;pointer-events:none;text-shadow:2px 2px 0 #0006}
+.sf{position:absolute;transform:translate(-50%,-100%) scale(0);transform-origin:50% 100%;animation:pop .5s steps(5) forwards;pointer-events:none}
+.sf svg{display:block;shape-rendering:crispEdges}
+@keyframes pop{60%{transform:translate(-50%,-100%) scale(1.25)}to{transform:translate(-50%,-100%) scale(1)}}
+#lvl{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);background:#1b1b2f;color:#ffd84a;border:3px solid #ffd84a;padding:10px 16px;font-size:1.1rem;z-index:9999;pointer-events:none}
+#lvl.on{animation:lv 1.4s steps(8) forwards}
+@keyframes lv{15%,80%{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(0)}}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:13px 22px;background:var(--sun);color:var(--ink);box-shadow:0 5px 0 #b98300;cursor:pointer;margin-top:16px}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #b98300}
+button:focus-visible,#field:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#bored{background:var(--paper);border-radius:16px;color:var(--ink);padding:14px 16px;margin-top:14px;font-size:1rem;line-height:1.4;display:none}
+.final{position:fixed;inset:0;background:rgba(20,26,56,.92);display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:28px;gap:10px;z-index:100000}
+.final.on{display:flex}
+.final .big{font-size:4.5rem;animation:sway 2s infinite}
+.final p{font-size:1.2rem;line-height:1.5;max-width:330px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+
+<div class="pass">
+  <div class="main">
+    <h1>Prossima volta vieni a Brescia! 🌻</h1>
+    <div class="row"><div>Passeggera<b>Ni</b></div><div>Destinazione<b>Il mio cuore</b></div></div>
+  </div>
+  <div class="stub">✈️</div>
+</div>
+
+<div class="box">
+  <p id="msg">Ni, ti lancio una sfida: riempi il prato con 100 girasoli. Tocca lo schermo per piantarli!</p>
+  <div class="game">
+    <div class="hud"><span id="lv">LV 1</span><div class="bar"><div id="fill"></div></div><span>🌻<b id="n">0</b>/100</span></div>
+    <div id="field" tabindex="0" role="button" aria-label="Tocca per piantare un girasole">
+      <div id="sun"></div>
+      <div class="cloud" style="top:30px;width:30px;animation-duration:40s"></div>
+      <div class="cloud" style="top:70px;width:24px;animation-duration:60s;animation-delay:-25s"></div>
+      <div id="hint">TOCCA IL PRATO PER PIANTARE 🌱</div>
+      <div id="lvl"></div>
+    </div>
+  </div>
+  <button id="b">Mi annoio ancora 😴</button>
+  <div id="bored" aria-live="polite"></div>
+</div>
+
+<div class="final" id="fin">
+  <div class="big">🌻</div>
+  <p>100 girasoli, Ni! Hai completato il gioco.<br>Ognuno è un motivo per cui per me sei speciale.<br><b>Ti amo. Sei la ragazza che voglio e sarò sempre al tuo fianco 🤍</b></p>
+  <button id="close">Pianta ancora</button>
+</div>
+
+<script>
+var field=document.getElementById('field'),n=0,msg=document.getElementById('msg');
+var grid=["...yyyyy...","..yyyyyyy..",".yyybbbyyy.","yyybkbkbyyy","yyybbkbbyyy","yyybkbkbyyy",".yyybbbyyy.","..yyyyyyy..",".....g.....","..ll.g.ll..",".....g.....",".....g....."];
+var col={y:"#ffd84a",b:"#6b4423",k:"#3a2410",g:"#2f8a34",l:"#5fc15a"};
+var alt={y:"#f7a800"};
+function sprite(px,v){
+  var s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 11 12" width="'+px*11+'" height="'+px*12+'">';
+  for(var r=0;r<12;r++)for(var c=0;c<11;c++){var ch=grid[r][c];if(ch==='.')continue;
+    var f=col[ch];if(ch==='y'&&((r+c)%3===0))f=alt.y;
+    s+='<rect x="'+c+'" y="'+r+'" width="1" height="1" fill="'+f+'"/>';}
+  return s+'</svg>';
+}
+var steps={1:'Il primo girasole! Speciale come te, fin dal primo momento 🌱',
+5:'Sei la più bella 🌻',
+10:'Livello 2! Mi fai sentire bene.',
+20:'Mi piace tutto di te.',
+30:'I girasoli seguono il sole. Io scelgo te, ogni giorno ☀️',
+40:'Quaranta! Meriti attenzione, cura e tutta la pazienza del mondo.',
+50:'Metà strada! Sei una persona rara, Ni, e voglio che tu lo ricordi sempre.',
+60:'Sessanta. Ogni girasole ha il tuo nome scritto sopra.',
+70:'Settanta! Non smetterò mai di impegnarmi per te.',
+80:'Ottanta. Per me conti tantissimo, e voglio fartelo sentire.',
+90:'Novanta! Quasi finito, ma di dirti che sei speciale non mi stancherò mai.',
+100:'Hai vinto!'};
+function lvlBanner(t){var l=document.getElementById('lvl');l.textContent=t;l.classList.remove('on');void l.offsetWidth;l.classList.add('on')}
+function plant(x,y){
+  var min=field.clientHeight*0.36;if(y<min)y=min+Math.random()*30;
+  var s=document.createElement('div');s.className='sf';
+  s.innerHTML=sprite(2+Math.floor(Math.random()*3));
+  s.style.left=x+'px';s.style.top=y+'px';s.style.zIndex=Math.round(y);
+  field.appendChild(s);
+  var h=document.getElementById('hint');if(h)h.remove();
+  n++;
+  document.getElementById('n').textContent=n;
+  document.getElementById('fill').style.width=n+'%';
+  document.getElementById('lv').textContent='LV '+(Math.min(10,Math.floor(n/10)+1));
+  if(steps[n])msg.textContent=steps[n];
+  if(n%10===0&&n<100)lvlBanner('LIVELLO '+(n/10+1)+'!');
+  if(n===100){lvlBanner('HAI VINTO!');setTimeout(function(){document.getElementById('fin').classList.add('on')},1500)}
+}
+field.addEventListener('pointerdown',function(e){
+  if(n>=100)return;
+  var r=field.getBoundingClientRect();plant(e.clientX-r.left,e.clientY-r.top+24);
+});
+field.addEventListener('keydown',function(e){
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();if(n<100)plant(30+Math.random()*(field.clientWidth-60),field.clientHeight*0.4+Math.random()*field.clientHeight*0.55)}
+});
+document.getElementById('close').onclick=function(){document.getElementById('fin').classList.remove('on')};
+var missions=[
+"Sfogati con Emanuele: raccontagli cosa ti pesa o ti dà fastidio, lui è lì per ascoltarti 🤍",
+"Se ti annoi, chiamalo 📞",
+"Scrivi a Emanuele che lo ami.",
+"Racconta a Emanuele cosa vedi intorno a te in questo momento.",
+"Chiedi a Emanuele qual è stata la cosa più bella della sua giornata.",
+"Scrivi a Emanuele una cosa che ti piace di lui.",
+"Dì a Emanuele cosa ti fa sentire al sicuro con lui.",
+"Fai a Emanuele una domanda strana, tipo: che animale saresti?",
+"Racconta a Emanuele un pensiero buffo che hai fatto oggi.",
+"Chiedi a Emanuele di raccontarti una cosa di lui che non sai.",
+"Dì a Emanuele una cosa che non vedi l'ora di raccontargli.",
+"Dì a Emanuele una cosa che ti ha fatto sorridere oggi."];
+var mi=-1;
+document.getElementById('b').onclick=function(){
+  var o=document.getElementById('bored'),k;
+  do{k=Math.floor(Math.random()*missions.length)}while(k===mi);mi=k;
+  o.style.display='block';o.textContent=missions[k];
+  this.textContent='Ancora una missione 🎲';
+};
+</script>
+</body>
+</html>
